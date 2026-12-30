@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل عام وإنتِ بخير يا ميس</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Tajawal,Tahoma,sans-serif;color:#5a2a41;text-align:center;background:linear-gradient(160deg,#fff6dc,#ffd9e7);padding:24px 16px;overflow-x:hidden}
+h1,h2{font-family:'Aref Ruqaa',serif;color:#c8962e;line-height:1.6}
+[hidden]{display:none!important}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:18px auto}
+.card{aspect-ratio:3/4;font-size:2.4rem;border:3px solid #f3d488;border-radius:14px;cursor:pointer;background:#e8628f}
+.card.open{background:#fff}
+.card.done{background:#f3d488}
+#quiz{max-width:380px;margin:10vh auto 0;background:#fffdf8;border:3px solid #f3d488;border-radius:18px;padding:24px 18px}
+#qText{font-size:1.25rem;font-weight:700;margin:18px 0;line-height:1.6}
+#opts{display:flex;flex-direction:column;gap:10px}
+.opt{padding:12px;font-family:inherit;font-size:1.1rem;font-weight:700;color:#5a2a41;background:#ffeaf2;border:2px solid #f3d488;border-radius:12px;cursor:pointer;transition:.2s}
+.opt:hover{background:#f3d488}
+.opt.wrong{background:#ffccd5;border-color:#d6336c}
+.opt.right{background:#d4edda;border-color:#28a745}
+#qMsg{margin-top:12px;font-weight:700;min-height:1.5em;color:#e8628f}
+#mail{margin-top:12vh}
+#env{width:260px;height:170px;margin:36px auto;display:block;border:4px solid #c8962e;border-radius:14px;background:#f27ba3;font-size:4rem;cursor:pointer;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#letter{max-width:430px;margin:0 auto;background:#fffdf8;border:3px double #c8962e;border-radius:18px;padding:28px 22px;line-height:2.1;font-size:1.1rem}
+#letter p{margin-top:12px}
+.from{font-family:'Aref Ruqaa',serif;font-size:1.5rem;color:#e8628f}
+.fall{position:fixed;top:-40px;pointer-events:none;animation:fall 5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<main id="game">
+  <h1>ميس، عندك مفاجأة 🎁</h1>
+  <p>بس أول لازم تكسبيها! لاقي كل صورتين متشابهتين.</p>
+  <div id="grid"></div>
+  <p id="score">0 من 6</p>
+</main>
+
+<section id="quiz" hidden>
+  <h2>المرحلة الثانية: أسئلة عنك يا ميس 🧩</h2>
+  <p id="qCount">سؤال 1 من 5</p>
+  <p id="qText"></p>
+  <div id="opts"></div>
+  <p id="qMsg"></p>
+</section>
+
+<section id="mail" hidden>
+  <h1>برافو يا ميس! 🎉</h1>
+  <button id="env">💌</button>
+  <p>اكبسي على الرسالة لتفتحيها</p>
+</section>
+
+<article id="letter" hidden>
+  <h2>كل عام وإنتِ بخير 🎂</h2>
+  <p><b>أختي الغالية ميس،</b></p>
+  <p>اليوم مش يوم عادي، اليوم عيد ميلادك، وحبيت أعملك إشي غير عن كل مرة.</p>
+  <p>إنتِ مش بس أختي، إنتِ فرحة البيت وضحكته الحلوة، ووجودك بحياتنا نعمة.</p>
+  <p>بتمنالك سنة مليانة صحة وسعادة ونجاح، وإن كل إشي بتتمنيه يصير أحلى مما تخيلتي. الله يحفظك ويخليكِ إلنا.</p>
+  <p>كل عام وإنتِ بألف خير 💛</p>
+  <p class="from">من أخوكِ ليث</p>
+</article>
+
+<script>
+const $ = id => document.getElementById(id);
+const icons = ['🎂','🎁','🎈','🌸','👑','💗'];
+const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+let first = null, lock = false, found = 0;
+
+deck.forEach(icon => {
+  const c = document.createElement('button');
+  c.className = 'card';
+  c.textContent = '✨';
+  c.dataset.i = icon;
+  c.onclick = () => {
+    if (lock || c === first || c.classList.contains('done')) return;
+    c.textContent = icon;
+    c.classList.add('open');
+    if (!first) { first = c; return; }
+    const a = first;
+    first = null;
+    if (a.dataset.i === icon) {
+      a.classList.add('done');
+      c.classList.add('done');
+      $('score').textContent = ++found + ' من 6';
+      if (found === 6) setTimeout(() => {
+        $('game').hidden = true;
+        $('quiz').hidden = false;
+        showQ();
+      }, 700);
+    } else {
+      lock = true;
+      setTimeout(() => {
+        [a, c].forEach(x => { x.textContent = '✨'; x.classList.remove('open'); });
+        lock = false;
+      }, 800);
+    }
+  };
+  $('grid').appendChild(c);
+});
+
+const riddles = [
+  {
+    q: 'متى انولدت أحلى ميس بالدنيا؟ 🎂',
+    o: ['29/12/2010', '30/12/2010', '30/12/2011'],
+    a: 1
+  },
+  {
+    q: 'شو اسم المدرسة اللي درستي فيها؟ 🏫',
+    o: ['مدرسة النور', 'مدرسة الأمل', 'مدرسة الأصالة'],
+    a: 2
+  },
+  {
+    q: 'سؤال سهل: شو اسم ست الحبايب (أمنا الغالية)؟ 💗',
+    o: ['لبنى', 'ليلى', 'لمى'],
+    a: 0
+  },
+  {
+    q: 'شو اسم أجمل إشي عندك؟ ✨',
+    o: ['بسبوسة', 'فسفس', 'فستق'],
+    a: 1
+  },
+  {
+    q: 'سؤال أخير: وين كان أول درس؟ 📍',
+    o: ['مرج الحمام', 'دابوق', 'خلدة'],
+    a: 2
+  }
+];
+let qi = 0;
+
+function showQ() {
