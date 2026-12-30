@@ -133,3 +133,54 @@ const riddles = [
 let qi = 0;
 
 function showQ() {
+  const item = riddles[qi];
+  $('qCount').textContent = `سؤال ${qi + 1} من ${riddles.length}`;
+  $('qText').textContent = item.q;
+  $('qMsg').textContent = '';
+  $('opts').innerHTML = '';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = txt;
+    b.onclick = () => {
+      if (idx === item.a) {
+        b.classList.add('right');
+        $('qMsg').textContent = 'شطورة! إجابة صح 🎉';
+        setTimeout(() => {
+          qi++;
+          if (qi < riddles.length) showQ();
+          else {
+            $('quiz').hidden = true;
+            $('mail').hidden = false;
+            rain();
+          }
+        }, 800);
+      } else {
+        b.classList.add('wrong');
+        $('qMsg').textContent = 'حاولي مرة ثانية يا ميس 😄';
+      }
+    };
+    $('opts').appendChild(b);
+  });
+}
+
+function rain() {
+  for (let i = 0; i < 40; i++) {
+    const e = document.createElement('div');
+    e.className = 'fall';
+    e.textContent = ['💗','✨','🌸','💛','🎈'][i % 5];
+    e.style.left = Math.random() * 95 + 'vw';
+    e.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(e);
+    setTimeout(() => e.remove(), 8000);
+  }
+}
+
+$('env').onclick = () => {
+  $('mail').hidden = true;
+  $('letter').hidden = false;
+  rain();
+};
+</script>
+</body>
+</html>
